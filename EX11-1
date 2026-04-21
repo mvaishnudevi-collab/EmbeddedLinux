@@ -1,0 +1,60 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <signal.h>
+#include <unistd.h>
+
+void rt_handler(int sig, siginfo_t *info, void *ucontext) {
+    printf("\n--- Signal Received ---\n");
+    printf("Signal Number: %d\n", sig);
+    printf("Asynchronous Data (Payload): %d\n", info->si_value.sival_int);
+    printf("Sender PID: %d\n", info->si_pid);
+}
+
+int main() {
+    struct sigaction sa;
+    int sig_num = SIGRTMIN + 5;
+
+    printf("Process PID: %d\n", getpid());
+    printf("Waiting for real-time signal %d...\n", sig_num);
+
+    sa.sa_sigaction = rt_handler;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = SA_SIGINFO;
+
+    if (sigaction(sig_num, &sa, NULL) == -1) {
+        perror("sigaction");
+        exit(1);
+    }
+
+    while (1) {
+        pause();
+    }
+
+    return 0;
+}
+SENDER FILE:
+
+#include <signal.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+int main() {
+    union sigval value;
+    value.sival_int = 100; // The data you want to send
+    sigqueue(114479, 39, value); // Use the PID from your screen
+    printf("Done\n");
+    return 0;
+}
+
+OUTPUT:
+[23bec154@mepcolinux embedded]$./exop
+Process PID: 114479
+Waiting for real-time signal 39...
+
+
+
+--- Signal Received ---
+Signal Number: 39
+Asynchronous Data (Payload): 100
+Sender PID: 117826

@@ -1,0 +1,25 @@
+  1 #include<iostream>
+  2 using namespace std;
+  3 class Sensordata{
+  4    float temp;
+  5    float hum;
+  6    public:
+  7         Sensordata(float t1=0,float h1=0){
+  8            temp=t1;
+  9            hum=h1;
+ 10         }
+ 11         Sensordata operator+(const Sensordata&s2){
+ 12            return Sensordata(temp+s2.temp,hum+s2.hum);
+ 13         }
+ 14         void display(){
+ 15            cout<<"temperature"<<temp<<"'C"<<endl;
+ 16            cout<<"humidity"<<hum<<"%";
+ 17         }
+ 18 };
+ 19 int main(){
+ 20    Sensordata a(31.4,25);
+ 21    Sensordata b(28.7,65);
+ 22    Sensordata c=a+b;
+ 23    c.display();
+ 24    return 0;
+ 25 }
